@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
@@ -13,5 +13,21 @@ if (line.includes("\n") || line.includes("\r")) {
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n", "utf8");
+const entryPath = join(outputDir, "entry.txt");
+writeFileSync(entryPath, line + "\n", "utf8");
+
+const readBack = readFileSync(entryPath, "utf8");
+if (readBack !== line + "\n") {
+  throw new Error("entry.txt read-back mismatch");
+}
+const readLine = readBack.slice(0, -1);
+if (
+  readLine.length < 1 ||
+  readLine.length > 199 ||
+  readLine.includes("\n") ||
+  readLine.includes("\r")
+) {
+  throw new Error("entry.txt must be a single line of at most 199 chars");
+}
+
 console.log(`wrote entry.txt: ${line.length} chars`);
